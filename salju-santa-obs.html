@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Dekorasi Live Natal</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  body.preview { background: linear-gradient(#0b1626, #22344f); }
+
+  #snow { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 5; }
+  .grp { position: fixed; left: 0; width: 1080px; pointer-events: none; }
+  #top { top: 0; height: 700px; transform-origin: 0 0; z-index: 3; }
+  #bottom { bottom: 0; height: 700px; transform-origin: 0 100%; z-index: 2; }
+  #santa { position: fixed; left: 0; top: 0; z-index: 4; visibility: hidden; will-change: transform; }
+  #santa svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #defs { position: absolute; width: 0; height: 0; }
+
+  /* ---------- Lampu gantung ---------- */
+  #lights { position: absolute; left: 0; top: 0; width: 1080px; height: 150px; }
+  .lit { animation: blink 2.4s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: 0.15; } 45%, 60% { opacity: 1; } }
+
+  /* ---------- Ornamen bola ---------- */
+  .orn { position: absolute; top: 26px; transform-origin: 50% 0; animation: swing 3.6s ease-in-out infinite alternate; }
+  @keyframes swing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+  /* ---------- Tulisan ---------- */
+  #title { position: absolute; left: 0; width: 1080px; text-align: center; animation: intro 1.8s cubic-bezier(.2,.9,.3,1.2) both; }
+  #titleIn { display: inline-block; position: relative; animation: floaty 4.5s ease-in-out infinite alternate; }
+  #title .main {
+    display: inline-block; white-space: nowrap; padding: 0.12em 0.25em 0.2em;
+    font-family: 'Great Vibes', 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive;
+    font-size: 150px; line-height: 1.05;
+    background: linear-gradient(100deg, #f4c95d 0%, #fff7d6 25%, #f4c95d 50%, #fff7d6 75%, #f4c95d 100%);
+    background-size: 1200px 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 4px 3px rgba(70, 10, 10, 0.8)) drop-shadow(0 0 16px rgba(255, 190, 80, 0.45));
+    animation: shine 6s linear infinite;
+  }
+  #title .sub {
+    margin-top: -8px;
+    font-family: 'Cinzel', Georgia, 'Times New Roman', serif; font-weight: 600;
+    font-size: 34px; letter-spacing: 9px; color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.75), 0 0 12px rgba(200, 16, 46, 0.7);
+  }
+  #title .sub::before, #title .sub::after {
+    content: ''; display: inline-block; vertical-align: middle; width: 70px; height: 3px; margin: 0 20px;
+    background: linear-gradient(90deg, rgba(244,201,93,0), #f4c95d); border-radius: 2px;
+  }
+  #title .sub::after { transform: scaleX(-1); }
+  .spark { position: absolute; width: 34px; height: 34px; animation: twinkle 2.6s ease-in-out infinite; }
+  @keyframes shine { from { background-position: 0 0; } to { background-position: -600px 0; } }
+  @keyframes floaty { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  @keyframes intro { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+  @keyframes twinkle { 0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+
+  /* ---------- Pemandangan bawah ---------- */
+  #ground { position: absolute; left: 0; bottom: 0; width: 1080px; height: 300px; }
+  .tree { position: absolute; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
+  .tl { animation: twk 1.8s ease-in-out infinite; }
+  @keyframes twk { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+  .starglow { animation: pulse 2.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes pulse { from { opacity: 0.45; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
+  .gift { position: absolute; transform-origin: 50% 100%; animation: hop 5s ease-in-out infinite; }
+  @keyframes hop { 0%, 86%, 100% { transform: translateY(0) rotate(0); } 90% { transform: translateY(-12px) rotate(-4deg); } 94% { transform: translateY(0) rotate(3deg); } 97% { transform: translateY(-4px) rotate(0); } }
+  #snowman { position: absolute; transform-origin: 50% 100%; animation: bob 2.8s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+
+  /* ---------- Santa ---------- */
+  .lf, .lb { transform-box: fill-box; transform-origin: 50% 0; }
+  .lf { animation: gallopF 0.42s ease-in-out infinite alternate; }
+  .lb { animation: gallopB 0.42s ease-in-out infinite alternate; }
+  @keyframes gallopF { from { transform: rotate(-30deg); } to { transform: rotate(24deg); } }
+  @keyframes gallopB { from { transform: rotate(26deg); } to { transform: rotate(-28deg); } }
+  .deer { animation: deerBob 0.42s ease-in-out infinite alternate; }
+  @keyframes deerBob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+
+  /* ---------- Hanya untuk preview ---------- */
+  #ph { display: none; }
+  body.preview #ph { display: block; position: fixed; left: 50%; top: 30%; width: 46vw; margin-left: -23vw; text-align: center;
+    font: 3.4vw sans-serif; color: rgba(255,255,255,0.28); z-index: 1; }
+  #ph i { display: block; margin: 0 auto; background: rgba(255,255,255,0.07); }
+  #ph .h { width: 24vw; height: 30vw; border-radius: 50%; }
+  #ph .b { width: 46vw; height: 50vw; border-radius: 22vw 22vw 0 0; margin-top: 2vw; margin-bottom: 2vw; }
+</style>
+</head>
+<body>
+
+<svg id="defs" aria-hidden="true">
+  <defs>
+    <radialGradient id="gRed"><stop offset="0" stop-color="#ff5a5a" stop-opacity="0.95"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gGold"><stop offset="0" stop-color="#ffe27a" stop-opacity="0.95"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gGreen"><stop offset="0" stop-color="#6dffa8" stop-opacity="0.95"/><stop offset="1" stop-color="#3ddc84" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gBlue"><stop offset="0" stop-color="#8fdcff" stop-opacity="0.95"/><stop offset="1" stop-color="#4cc3ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ball" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></radialGradient>
+    <linearGradient id="hillF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfeaf8"/></linearGradient>
+    <linearGradient id="snowBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5e3f4"/></linearGradient>
+  </defs>
+</svg>
+
+<div id="ph"><i class="h"></i><i class="b"></i>posisi kamu<br>(hanya di preview)</div>
+
+<div id="bottom" class="grp"></div>
+<div id="santa"></div>
+<div id="top" class="grp"></div>
+<canvas id="snow"></canvas>
+
+<script>
+// =====================================================================
+//  PENGATURAN  (ukuran memakai skala kanvas 1080 x 1920)
+// =====================================================================
+const CFG = {
+  preview: false,                 // true = background gelap + bayangan posisi orang (JANGAN dipakai di OBS)
+
+  // --- Tulisan ---
+  showTitle: false,
+  title: 'Merry Christmas',
+  subtitle: '& HAPPY NEW YEAR 2027', // kosongkan '' kalau tidak mau
+  titleTop: 250,                  // jarak tulisan dari atas (px). Naikkan kalau menutupi kepala, turunkan kalau tertutup tombol aplikasi
+  titleSize: 150,                 // ukuran huruf judul (px)
+
+  // --- Hiasan atas ---
+  showLights: false,               // lampu warna-warni di tepi atas
+  showOrnaments: false,            // bola natal bergoyang di kiri-kanan
+
+  // --- Pemandangan bawah ---
+  showScene: false,                // bukit salju, pohon natal, kado, boneka salju
+  sceneScale: 1,                  // 0.8 = lebih kecil/pendek, 1.2 = lebih besar
+
+  // --- Santa ---
+  showSanta: true,
+  santaFirst: 8,                  // muncul pertama kali setelah ... detik
+  santaEvery: 10,                 // jeda antar lintasan (detik), arah bergantian kiri-kanan
+  santaDuration: 9,               // lama melintas (detik)
+  santaY: 0.31,                   // ketinggian lintasan (0 = paling atas, 1 = paling bawah)
+  santaSize: 0.46,                // lebar Santa dibanding lebar layar
+
+  // --- Salju ---
+  showSnow: true,
+  count: 180,                     // jumlah butir untuk 1080x1920
+  minSize: 1.2,
+  maxSize: 4.5,
+  minSpeed: 25,
+  maxSpeed: 120,
+  wind: 12,
+  gust: 28,
+  sway: 22,
+  opacity: 0.9,
+  twinkle: 0.2,
+  crystals: 0.15,
+  bokeh: 4,
+  color: '255,255,255'
+};
+// =====================================================================
+
+if (CFG.preview) document.body.classList.add('preview');
+
+// Font hias (butuh internet; kalau offline otomatis pakai font tulisan tangan bawaan)
+(function () {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@600&display=swap';
+  document.head.appendChild(l);
+})();
+
+const $top = document.getElementById('top');
+const $bottom = document.getElementById('bottom');
+const $santa = document.getElementById('santa');
+const LIGHT = [['#ff3b3b', 'gRed'], ['#ffd23f', 'gGold'], ['#3ddc84', 'gGreen'], ['#4cc3ff', 'gBlue']];
+const f1 = function (n) { return Math.round(n * 10) / 10; };
+
+// Angka acak yang selalu sama setiap dibuka (supaya susunan dekorasi konsisten)
+let seed = 7;
+function srand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+// ---------------------------------------------------------------------
+//  HIASAN ATAS: lampu gantung
+// ---------------------------------------------------------------------
+function buildLights() {
+  const spans = 6, sw = 1080 / spans, y0 = 14, sag = 96;
+  let wire = 'M0,' + y0, bulbs = '', n = 0;
+  for (let i = 0; i < spans; i++) {
+    const x0 = i * sw, cx = x0 + sw / 2, x1 = x0 + sw;
+    wire += ' Q' + cx + ',' + sag + ' ' + x1 + ',' + y0;
+    [0.2, 0.5, 0.8].forEach(function (t) {
+      const u = 1 - t;
+      const x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+      const y = u * u * y0 + 2 * u * t * sag + t * t * y0;
+      const col = LIGHT[n % 4];
+      bulbs += '<g transform="translate(' + f1(x) + ',' + f1(y) + ')">' +
+        '<rect x="-5" y="-1" width="10" height="9" rx="2" fill="#24352c"/>' +
+        '<ellipse cy="19" rx="9" ry="12.5" fill="' + col[0] + '" opacity="0.55"/>' +
+        '<g class="lit" style="animation-delay:' + (-(n % 4) * 0.6) + 's">' +
+        '<circle cy="19" r="34" fill="url(#' + col[1] + ')"/>' +
+        '<ellipse cy="19" rx="9" ry="12.5" fill="' + col[0] + '"/>' +
+        '<ellipse cx="-3" cy="14" rx="2.5" ry="4" fill="#fff" opacity="0.7"/>' +
+        '</g></g>';
+      n++;
+    });
+  }
+  return '<svg id="lights" viewBox="0 0 1080 150">' +
+    '<path d="' + wire + '" fill="none" stroke="#1d2b24" stroke-width="4"/>' + bulbs + '</svg>';
+}
+
+// ---------------------------------------------------------------------
+//  HIASAN ATAS: bola natal bergoyang
+// ---------------------------------------------------------------------
+function ornament(x, len, color, dur, delay) {
+  const h = len + 64;
+  return '<svg class="orn" width="70" height="' + h + '" viewBox="0 0 70 ' + h + '" style="left:' + (x - 35) +
+    'px;animation-duration:' + dur + 's;animation-delay:' + delay + 's">' +
+    '<line x1="35" y1="0" x2="35" y2="' + len + '" stroke="#f4c95d" stroke-width="2.5"/>' +
+    '<rect x="28" y="' + (len - 2) + '" width="14" height="10" rx="2" fill="#f4c95d"/>' +
+    '<circle cx="35" cy="' + (len + 34) + '" r="27" fill="' + color + '"/>' +
+    '<path d="M9,' + (len + 30) + ' Q35,' + (len + 44) + ' 61,' + (len + 30) + '" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="5"/>' +
+    '<circle cx="35" cy="' + (len + 34) + '" r="27" fill="url(#ball)"/>' +
+    '</svg>';
+}
+
+// ---------------------------------------------------------------------
+//  TULISAN
+// ---------------------------------------------------------------------
+function buildTitle() {
+  const star = '<svg viewBox="-12 -12 24 24"><path d="M0,-11 Q1.6,-1.6 11,0 Q1.6,1.6 0,11 Q-1.6,1.6 -11,0 Q-1.6,-1.6 0,-11Z" fill="#fff6d0"/></svg>';
+  const pos = [[2, 8, 0], [96, 0, 0.7], [-3, 62, 1.5], [100, 58, 0.3], [30, -6, 1.9], [68, 96, 1.1]];
+  let sparks = '';
+  pos.forEach(function (p) {
+    sparks += '<div class="spark" style="left:' + p[0] + '%;top:' + p[1] + '%;margin:-17px;animation-delay:' + (-p[2]) + 's">' + star + '</div>';
+  });
+  const safe = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  return '<div id="title" style="top:' + CFG.titleTop + 'px"><div id="titleIn">' +
+    '<div class="main" style="font-size:' + CFG.titleSize + 'px">' + safe(CFG.title) + '</div>' +
+    (CFG.subtitle ? '<div class="sub">' + safe(CFG.subtitle) + '</div>' : '') +
+    sparks + '</div></div>';
+}
+
+// Kecilkan otomatis kalau tulisan terlalu lebar
+function fitTitle() {
+  const m = document.querySelector('#title .main');
+  if (!m) return;
+  m.style.fontSize = CFG.titleSize + 'px';
+  const w = m.offsetWidth, max = 960;
+  if (w > max) m.style.fontSize = Math.floor(CFG.titleSize * max / w) + 'px';
+}
+
+// ---------------------------------------------------------------------
+//  PEMANDANGAN BAWAH
+// ---------------------------------------------------------------------
+function tree(o) {
+  const pad = 30, top = 56, W = o.w + pad * 2, H = o.h + top, ax = W / 2;
+  const trunk = o.h * 0.1, n = 4;
+  const seg = (o.h - trunk) / (0.72 * (n - 1) + 1.3);
+  const greens = ['#239257', '#1c8450', '#167646', '#11683c'];
+  let tiers = '', lights = '', li = o.ci || 0;
+  for (let i = n - 1; i >= 0; i--) {
+    const ay = top + i * seg * 0.72, ht = seg * 1.3, by = ay + ht;
+    const hw = (o.w / 2) * (0.46 + 0.54 * (i + 1) / n);
+    tiers += '<path d="M' + ax + ',' + f1(ay) + ' L' + f1(ax - hw) + ',' + f1(by) + ' Q' + ax + ',' + f1(by + ht * 0.1) + ' ' + f1(ax + hw) + ',' + f1(by) + 'Z" fill="' +
+      greens[i] + '" stroke="' + greens[i] + '" stroke-width="8" stroke-linejoin="round"/>';
+    // salju di tiap tingkat
+    const f = 0.4, sy = ay + ht * f, sl = ax - hw * f, sr = ax + hw * f, d = ht * 0.17, step = (sr - sl) / 3;
+    let cap = 'M' + ax + ',' + f1(ay - 3) + ' L' + f1(sl - 4) + ',' + f1(sy);
+    for (let k = 0; k < 3; k++) {
+      cap += ' Q' + f1(sl + step * (k + 0.5)) + ',' + f1(sy + d * (k === 1 ? 1.5 : 1)) + ' ' + f1(sl + step * (k + 1) + (k === 2 ? 4 : 0)) + ',' + f1(sy);
+    }
+    if (i === 0) {
+      tiers += '<path d="' + cap + 'Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>';
+    } else {
+      // tingkat bawah: salju menempel di ujung dahan kiri-kanan
+      tiers += '<path d="M' + f1(ax - hw * 0.5) + ',' + f1(ay + ht * 0.5) + ' L' + f1(ax - hw * 0.97) + ',' + f1(ay + ht * 0.97) +
+        ' M' + f1(ax + hw * 0.5) + ',' + f1(ay + ht * 0.5) + ' L' + f1(ax + hw * 0.97) + ',' + f1(ay + ht * 0.97) +
+        '" stroke="#fff" stroke-width="' + f1(Math.max(7, o.w * 0.04)) + '" stroke-linecap="round" fill="none"/>';
+    }
+    // lampu
+    const cnt = i < 1 ? 2 : (i < 3 ? 3 : 4);
+    for (let k = 0; k < cnt; k++) {
+      const u = cnt === 1 ? 0 : -0.72 + 1.44 * k / (cnt - 1);
+      const lx = ax + hw * 0.8 * u, ly = ay + ht * 0.8 + (1 - u * u) * ht * 0.09;
+      const col = LIGHT[li++ % 4];
+      lights += '<g class="tl" style="animation-delay:' + f1(-srand() * 1.8) + 's">' +
+        '<circle cx="' + f1(lx) + '" cy="' + f1(ly) + '" r="' + f1(o.w * 0.06) + '" fill="url(#' + col[1] + ')"/>' +
+        '<circle cx="' + f1(lx) + '" cy="' + f1(ly) + '" r="' + f1(Math.max(3.5, o.w * 0.02)) + '" fill="' + col[0] + '"/></g>';
+    }
+  }
+  let star = '';
+  if (o.star) {
+    let pts = '';
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 ? 11 : 26, a = -Math.PI / 2 + k * Math.PI / 5;
+      pts += f1(ax + Math.cos(a) * r) + ',' + f1(top - 12 + Math.sin(a) * r) + ' ';
+    }
+    star = '<circle class="starglow" cx="' + ax + '" cy="' + (top - 12) + '" r="50" fill="url(#gGold)"/>' +
+      '<polygon points="' + pts + '" fill="#ffd23f" stroke="#f2a900" stroke-width="2" stroke-linejoin="round"/>';
+  }
+  return '<svg class="tree" width="' + W + '" height="' + f1(H) + '" viewBox="0 0 ' + W + ' ' + f1(H) + '" style="left:' + f1(o.x - W / 2) +
+    'px;bottom:' + o.b + 'px;animation-duration:' + o.dur + 's;animation-delay:' + o.delay + 's;overflow:visible">' +
+    '<rect x="' + f1(ax - o.w * 0.06) + '" y="' + f1(H - trunk - 6) + '" width="' + f1(o.w * 0.12) + '" height="' + f1(trunk + 6) + '" fill="#6b4423"/>' +
+    tiers + lights + star +
+    '<ellipse cx="' + ax + '" cy="' + f1(H) + '" rx="' + f1(o.w * 0.3) + '" ry="12" fill="#fff"/></svg>';
+}
+
+function gift(o) {
+  const W = o.w + 12, H = o.h + 26;
+  return '<svg class="gift" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="left:' + (o.x - W / 2) + 'px;bottom:' + o.b +
+    'px;animation-delay:' + o.delay + 's">' +
+    '<rect x="6" y="38" width="' + o.w + '" height="' + (o.h - 12) + '" rx="3" fill="' + o.c + '"/>' +
+    '<rect x="6" y="38" width="' + o.w + '" height="8" fill="#000" opacity="0.18"/>' +
+    '<rect x="1" y="24" width="' + (o.w + 10) + '" height="16" rx="3" fill="' + o.c + '"/>' +
+    '<rect x="' + (W / 2 - 6) + '" y="24" width="12" height="' + (o.h + 2) + '" fill="' + o.r + '"/>' +
+    '<ellipse cx="' + (W / 2 - 12) + '" cy="15" rx="13" ry="8" transform="rotate(-25 ' + (W / 2 - 12) + ' 15)" fill="' + o.r + '"/>' +
+    '<ellipse cx="' + (W / 2 + 12) + '" cy="15" rx="13" ry="8" transform="rotate(25 ' + (W / 2 + 12) + ' 15)" fill="' + o.r + '"/>' +
+    '<circle cx="' + (W / 2) + '" cy="20" r="6" fill="' + o.r + '"/></svg>';
+}
+
+function snowman(x, b) {
+  return '<svg id="snowman" width="150" height="200" viewBox="0 0 150 200" style="left:' + (x - 75) + 'px;bottom:' + b + 'px;overflow:visible">' +
+    '<path d="M48,104 L14,78 M22,84 L14,96 M22,84 L10,82" stroke="#6b4423" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+    '<path d="M102,104 L138,70 M130,78 L142,82 M130,78 L132,64" stroke="#6b4423" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+    '<circle cx="75" cy="152" r="46" fill="url(#snowBody)"/>' +
+    '<circle cx="75" cy="98" r="34" fill="url(#snowBody)"/>' +
+    '<circle cx="75" cy="52" r="26" fill="url(#snowBody)"/>' +
+    '<path d="M50,70 Q75,84 100,70 L100,80 Q75,94 50,80Z" fill="#d7263d"/>' +
+    '<path d="M92,76 L104,112 L90,112 L84,80Z" fill="#b81d33"/>' +
+    '<circle cx="75" cy="100" r="4" fill="#2b2b2b"/><circle cx="75" cy="120" r="4" fill="#2b2b2b"/><circle cx="75" cy="146" r="4" fill="#2b2b2b"/>' +
+    '<circle cx="66" cy="46" r="3.4" fill="#2b2b2b"/><circle cx="85" cy="46" r="3.4" fill="#2b2b2b"/>' +
+    '<path d="M75,52 L100,58 L75,60Z" fill="#ff8a1f"/>' +
+    '<path d="M64,62 Q75,69 87,62" stroke="#2b2b2b" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+    '<rect x="46" y="26" width="58" height="7" rx="3" fill="#22262e"/>' +
+    '<rect x="55" y="-6" width="40" height="34" rx="3" fill="#22262e"/>' +
+    '<rect x="55" y="16" width="40" height="8" fill="#d7263d"/>' +
+    '</svg>';
+}
+
+function buildScene() {
+  let h = '<svg id="ground" viewBox="0 0 1080 300" preserveAspectRatio="none">' +
+    '<path d="M0,120 C200,40 420,130 600,140 C780,150 920,50 1080,90 L1080,300 L0,300Z" fill="#cfdff3"/>' +
+    '<path d="M0,170 C180,100 360,200 540,208 C720,216 900,120 1080,160 L1080,300 L0,300Z" fill="url(#hillF)"/>' +
+    '</svg>';
+  h += tree({ x: 318, b: 122, h: 250, w: 150, dur: 3.4, delay: -1.2, ci: 1 });
+  h += tree({ x: 772, b: 118, h: 230, w: 140, dur: 3.8, delay: -2.1, ci: 3 });
+  h += tree({ x: 140, b: 118, h: 430, w: 250, star: true, dur: 4.4, delay: 0, ci: 0 });
+  h += tree({ x: 950, b: 122, h: 400, w: 236, star: true, dur: 4.1, delay: -0.8, ci: 2 });
+  h += snowman(628, 62);
+  h += gift({ x: 236, b: 88, w: 84, h: 72, c: '#d7263d', r: '#ffd23f', delay: 0 });
+  h += gift({ x: 300, b: 76, w: 58, h: 52, c: '#1f9d55', r: '#ffffff', delay: -1.7 });
+  h += gift({ x: 858, b: 92, w: 78, h: 66, c: '#2b6fd6', r: '#ffd23f', delay: -3.1 });
+  h += gift({ x: 1012, b: 96, w: 60, h: 54, c: '#d7263d', r: '#ffffff', delay: -4.2 });
+  return h;
+}
+
+// ---------------------------------------------------------------------
+//  SANTA + KERETA + RUSA  (menghadap kanan, dibalik otomatis saat arah kiri)
+// ---------------------------------------------------------------------
+function deer(cx, cy, lead, delay) {
+  const B = '#9a6a3a', D = '#6b4423';
+  const leg = function (x1, y1, x2, y2) {
+    return '<path d="M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2 + '" stroke="' + D + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="' + x2 + '" cy="' + y2 + '" r="4.5" fill="#2b1a0c"/>';
+  };
+  return '<g class="deer" style="animation-delay:' + delay + 's">' +
+    '<g class="lb" style="animation-delay:' + delay + 's">' + leg(cx - 26, cy + 4, cx - 30, cy + 44) + leg(cx - 16, cy + 6, cx - 18, cy + 46) + '</g>' +
+    '<g class="lf" style="animation-delay:' + delay + 's">' + leg(cx + 18, cy + 6, cx + 20, cy + 46) + leg(cx + 27, cy + 4, cx + 31, cy + 44) + '</g>' +
+    '<ellipse cx="' + (cx - 38) + '" cy="' + (cy - 8) + '" rx="8" ry="5" fill="#f3e6d0"/>' +
+    '<ellipse cx="' + cx + '" cy="' + cy + '" rx="38" ry="17" fill="' + B + '"/>' +
+    '<path d="M' + (cx + 26) + ',' + (cy - 4) + ' L' + (cx + 46) + ',' + (cy - 32) + '" stroke="' + B + '" stroke-width="17" stroke-linecap="round"/>' +
+    '<path d="M' + (cx + 22) + ',' + (cy - 20) + ' L' + (cx + 42) + ',' + (cy - 2) + '" stroke="#d7263d" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="' + (cx + 36) + '" cy="' + (cy + 2) + '" r="4.5" fill="#ffd23f"/>' +
+    '<path d="M' + (cx + 49) + ',' + (cy - 46) + ' L' + (cx + 42) + ',' + (cy - 70) + ' M' + (cx + 46) + ',' + (cy - 58) + ' L' + (cx + 36) + ',' + (cy - 64) +
+      ' M' + (cx + 44) + ',' + (cy - 64) + ' L' + (cx + 52) + ',' + (cy - 74) + ' M' + (cx + 56) + ',' + (cy - 47) + ' L' + (cx + 58) + ',' + (cy - 70) +
+      ' M' + (cx + 57) + ',' + (cy - 60) + ' L' + (cx + 67) + ',' + (cy - 68) + '" stroke="' + D + '" stroke-width="3.6" stroke-linecap="round" fill="none"/>' +
+    '<ellipse cx="' + (cx + 43) + '" cy="' + (cy - 46) + '" rx="4.5" ry="9" transform="rotate(-40 ' + (cx + 43) + ' ' + (cy - 46) + ')" fill="' + D + '"/>' +
+    '<ellipse cx="' + (cx + 57) + '" cy="' + (cy - 38) + '" rx="16" ry="10.5" transform="rotate(10 ' + (cx + 57) + ' ' + (cy - 38) + ')" fill="' + B + '"/>' +
+    '<circle cx="' + (cx + 58) + '" cy="' + (cy - 42) + '" r="2.2" fill="#1b120a"/>' +
+    (lead ? '<circle cx="' + (cx + 73) + '" cy="' + (cy - 35) + '" r="14" fill="url(#gRed)"/>' : '') +
+    '<circle cx="' + (cx + 73) + '" cy="' + (cy - 35) + '" r="5" fill="' + (lead ? '#ff2d2d' : '#3a2414') + '"/>' +
+    '</g>';
+}
+
+function buildSanta() {
+  return '<svg viewBox="0 0 540 200">' +
+    // tali kekang
+    '<path d="M166,104 Q250,122 344,112 M166,104 Q330,70 474,100" stroke="#5b3a1a" stroke-width="2.5" fill="none"/>' +
+    '<path d="M222,150 L290,128 M356,124 L420,116" stroke="#caa24a" stroke-width="3" fill="none"/>' +
+    deer(322, 122, false, 0) + deer(452, 110, true, -0.2) +
+    // kaki kereta
+    '<path d="M22,160 Q18,180 42,180 L188,180 Q220,180 224,148" stroke="#f2b632" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<path d="M66,180 L66,158 M164,180 L164,158" stroke="#f2b632" stroke-width="5"/>' +
+    // karung hadiah
+    '<path d="M40,134 C20,98 40,62 68,70 C94,58 112,94 100,134Z" fill="#8a5a2b"/>' +
+    '<path d="M56,72 Q68,60 82,70" stroke="#5b3a1a" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<rect x="34" y="60" width="24" height="22" rx="2" transform="rotate(-18 46 71)" fill="#1f9d55"/>' +
+    '<rect x="43" y="58" width="6" height="24" transform="rotate(-18 46 71)" fill="#ffd23f"/>' +
+    // santa
+    '<ellipse cx="124" cy="114" rx="28" ry="32" fill="#d7263d"/>' +
+    '<path d="M134,88 L138,140" stroke="#fff" stroke-width="8" stroke-linecap="round"/>' +
+    '<path d="M126,102 Q148,96 164,104" stroke="#d7263d" stroke-width="14" stroke-linecap="round" fill="none"/>' +
+    '<circle cx="168" cy="104" r="8" fill="#22262e"/>' +
+    '<path d="M158,98 L160,112" stroke="#fff" stroke-width="6" stroke-linecap="round"/>' +
+    '<circle cx="130" cy="68" r="16" fill="#f3c9a5"/>' +
+    '<path d="M114,66 Q110,100 132,102 Q152,98 147,68 Q140,80 131,77 Q122,80 114,66Z" fill="#fff"/>' +
+    '<circle cx="143" cy="70" r="3.4" fill="#e58f7c"/>' +
+    '<circle cx="136" cy="63" r="2" fill="#2b2b2b"/>' +
+    '<path d="M114,60 C112,36 140,32 148,58Z" fill="#d7263d"/>' +
+    '<path d="M122,42 C108,30 94,36 90,50" stroke="#d7263d" stroke-width="11" stroke-linecap="round" fill="none"/>' +
+    '<circle cx="89" cy="53" r="8" fill="#fff"/>' +
+    '<path d="M113,60 L149,57" stroke="#fff" stroke-width="10" stroke-linecap="round"/>' +
+    // badan kereta
+    '<path d="M28,108 C28,148 44,162 70,162 L172,162 C200,162 210,140 212,120 C213,108 222,102 234,104 C224,88 198,90 194,112 C192,126 184,132 168,132 L92,132 C68,132 60,118 56,100 C52,86 28,88 28,108Z" fill="#c8102e"/>' +
+    '<path d="M30,104 C32,90 52,88 56,100 C60,118 68,132 92,132 L168,132 C184,132 192,126 194,112 C198,90 224,88 234,104" stroke="#f2b632" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M84,148 Q120,138 158,148" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+}
+
+// ---------------------------------------------------------------------
+//  PASANG SEMUA
+// ---------------------------------------------------------------------
+let topHtml = '';
+if (CFG.showLights) topHtml += buildLights();
+if (CFG.showOrnaments) {
+  topHtml += ornament(64, 150, '#d7263d', 3.6, 0) + ornament(152, 78, '#f2b632', 2.9, -1.1) +
+    ornament(928, 84, '#1f9d55', 3.1, -0.6) + ornament(1016, 160, '#d7263d', 3.8, -1.9);
+}
+if (CFG.showTitle) topHtml += buildTitle();
+$top.innerHTML = topHtml;
+if (CFG.showScene) $bottom.innerHTML = buildScene();
+if (CFG.showSanta) $santa.innerHTML = buildSanta();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+setTimeout(fitTitle, 1500);
+setTimeout(fitTitle, 4000);
+
+// ---------------------------------------------------------------------
+//  SALJU + KILAU SANTA (canvas)
+// ---------------------------------------------------------------------
+const c = document.getElementById('snow');
+const ctx = c.getContext('2d');
+let W = 0, H = 0, flakes = [], sparks = [], last = 0, time = 0;
+const MARGIN = 60;
+const rand = function (a, b) { return a + Math.random() * (b - a); };
+
+function makeCanvas(size) { const s = document.createElement('canvas'); s.width = s.height = size; return s; }
+
+function makeSoftSprite(color) {
+  const size = 64, s = makeCanvas(size), g = s.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(' + color + ',1)');
+  grad.addColorStop(0.28, 'rgba(' + color + ',0.9)');
+  grad.addColorStop(0.55, 'rgba(' + color + ',0.28)');
+  grad.addColorStop(1, 'rgba(' + color + ',0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return s;
+}
+
+function makeCrystalSprite() {
+  const size = 96, s = makeCanvas(size), g = s.getContext('2d');
+  g.translate(size / 2, size / 2);
+  g.strokeStyle = 'rgba(' + CFG.color + ',1)';
+  g.lineCap = 'round';
+  g.shadowColor = 'rgba(' + CFG.color + ',0.9)';
+  g.shadowBlur = 6;
+  const arm = 36;
+  for (let i = 0; i < 6; i++) {
+    g.save();
+    g.rotate(i * Math.PI / 3);
+    g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -arm); g.stroke();
+    g.lineWidth = 2.4;
+    [[0.5, 11], [0.76, 7]].forEach(function (b) {
+      const y = -arm * b[0], len = b[1];
+      g.beginPath();
+      g.moveTo(0, y); g.lineTo(-len, y - len);
+      g.moveTo(0, y); g.lineTo(len, y - len);
+      g.stroke();
+    });
+    g.restore();
+  }
+  return s;
+}
+
+const SOFT = makeSoftSprite(CFG.color);
+const GOLD = makeSoftSprite('255,214,110');
+const CRYSTAL = makeCrystalSprite();
+
+function makeFlake() {
+  const z = Math.pow(Math.random(), 1.7);
+  const crystal = z > 0.55 && Math.random() < CFG.crystals;
+  return {
+    kind: crystal ? 1 : 0, z: z,
+    x: rand(-MARGIN, W + MARGIN), y: rand(-MARGIN, H),
+    r: CFG.minSize + z * (CFG.maxSize - CFG.minSize),
+    v: (CFG.minSpeed + z * (CFG.maxSpeed - CFG.minSpeed)) * rand(0.85, 1.15),
+    drift: 0.35 + 0.65 * z,
+    amp: CFG.sway * (0.35 + 0.65 * z) * rand(0.6, 1.2),
+    phase: rand(0, Math.PI * 2), freq: rand(0.3, 1),
+    alpha: (0.35 + 0.65 * z) * CFG.opacity,
+    tw: rand(0, Math.PI * 2), twSpeed: rand(0.8, 2.2),
+    rot: rand(0, Math.PI * 2), rotSpeed: rand(-0.8, 0.8)
+  };
+}
+
+function makeBokeh() {
+  return {
+    kind: 2, z: 2,
+    x: rand(-MARGIN, W + MARGIN), y: rand(-MARGIN, H),
+    r: rand(9, 20), v: rand(150, 230), drift: 1.6,
+    amp: CFG.sway * rand(1, 1.8),
+    phase: rand(0, Math.PI * 2), freq: rand(0.2, 0.5),
+    alpha: rand(0.08, 0.18) * CFG.opacity,
+    tw: 0, twSpeed: 0, rot: 0, rotSpeed: 0
+  };
+}
+
+function build() {
+  flakes = [];
+  if (!CFG.showSnow) return;
+  const n = Math.round(CFG.count * (W * H) / (1080 * 1920));
+  for (let i = 0; i < n; i++) flakes.push(makeFlake());
+  for (let i = 0; i < CFG.bokeh; i++) flakes.push(makeBokeh());
+  flakes.sort(function (a, b) { return a.z - b.z; });
+}
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const S = W / 1080;
+  $top.style.transform = 'scale(' + S + ')';
+  $bottom.style.transform = 'scale(' + (S * CFG.sceneScale) + ')';
+  $santa.style.width = (W * CFG.santaSize) + 'px';
+  $santa.style.height = (W * CFG.santaSize * 200 / 540) + 'px';
+  build();
+}
+
+// ---------------------------------------------------------------------
+//  SANTA MELINTAS
+// ---------------------------------------------------------------------
+const santa = { active: false, t: 0, dir: 1, next: CFG.santaFirst };
+
+function startSanta() {
+  if (!CFG.showSanta) return;
+  santa.active = true;
+  santa.t = 0;
+  $santa.style.visibility = 'visible';
+}
+window.__santa = startSanta;
+
+function updateSanta(dt) {
+  if (!CFG.showSanta) return;
+  if (!santa.active) {
+    if (time >= santa.next) startSanta();
+    return;
+  }
+  santa.t += dt;
+  const p = santa.t / CFG.santaDuration;
+  const sw = W * CFG.santaSize, sh = sw * 200 / 540;
+  if (p >= 1) {
+    santa.active = false;
+    santa.dir = -santa.dir;                       // berikutnya dari arah sebaliknya
+    santa.next = time + CFG.santaEvery;
+    $santa.style.visibility = 'hidden';
+    return;
+  }
+  const from = santa.dir > 0 ? -sw * 1.05 : W + sw * 0.05;
+  const to = santa.dir > 0 ? W + sw * 0.05 : -sw * 1.05;
+  const x = from + (to - from) * p;
+  const y = H * CFG.santaY - sh / 2 - Math.sin(Math.PI * p) * H * 0.035 + Math.sin(time * 2.6) * H * 0.005;
+  const ang = santa.dir * (-Math.cos(Math.PI * p) * 8);
+  $santa.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + ang.toFixed(2) + 'deg) scaleX(' + santa.dir + ')';
+
+  // kilau emas di belakang kereta
+  const ex = santa.dir > 0 ? x + sw * 0.05 : x + sw * 0.95;
+  const ey = y + sh * 0.78;
+  const k = W / 1080;
+  for (let i = 0; i < 2; i++) {
+    sparks.push({
+      x: ex + rand(-10, 10) * k, y: ey + rand(-14, 14) * k,
+      vx: -santa.dir * rand(10, 60) * k, vy: rand(-10, 45) * k,
+      r: rand(1.6, 4.6) * k, life: 0, max: rand(0.9, 2)
+    });
+  }
+}
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  time += dt;
+
+  const wind = CFG.wind + CFG.gust * (Math.sin(time * 0.13) * 0.6 + Math.sin(time * 0.31 + 1.7) * 0.4);
+
+  ctx.clearRect(0, 0, W, H);
+  updateSanta(dt);
+
+  // kilau santa
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.life += dt;
+    if (s.life >= s.max) { sparks.splice(i, 1); continue; }
+    s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 30 * dt;
+    const q = 1 - s.life / s.max;
+    ctx.globalAlpha = q * (0.6 + 0.4 * Math.sin(s.life * 22 + i));
+    const d = s.r * 2.4 * (0.5 + 0.5 * q);
+    ctx.drawImage(GOLD, s.x - d, s.y - d, d * 2, d * 2);
+  }
+
+  // salju
+  for (let i = 0; i < flakes.length; i++) {
+    const f = flakes[i];
+    f.y += f.v * (1 + 0.15 * Math.sin(f.phase * 1.7 + time * f.freq * 2)) * dt;
+    f.x += wind * f.drift * dt;
+
+    if (f.y > H + MARGIN) {
+      f.y = -MARGIN * Math.random() - f.r * 3;
+      f.x = rand(-MARGIN, W + MARGIN);
+    }
+    if (f.x > W + MARGIN) f.x = -MARGIN;
+    else if (f.x < -MARGIN) f.x = W + MARGIN;
+
+    const x = f.x + Math.sin(f.phase + time * f.freq) * f.amp;
+    let a = f.alpha;
+    if (CFG.twinkle > 0 && f.kind !== 2) {
+      a *= 1 - CFG.twinkle * (0.5 + 0.5 * Math.sin(f.tw + time * f.twSpeed));
+    }
+    ctx.globalAlpha = a;
+
+    if (f.kind === 1) {
+      const s = f.r * 2.6;
+      f.rot += f.rotSpeed * dt;
+      ctx.save();
+      ctx.translate(x, f.y);
+      ctx.rotate(f.rot);
+      ctx.drawImage(CRYSTAL, -s, -s, s * 2, s * 2);
+      ctx.restore();
+    } else {
+      const s = f.r * 2;
+      ctx.drawImage(SOFT, x - s, f.y - s, s * 2, s * 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(function (t) { last = t; loop(t); });
+</script>
+</body>
+</html>
