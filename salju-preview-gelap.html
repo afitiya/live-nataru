@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(#0b1626, #1b2a40); }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ====== PENGATURAN ======
+const CFG = {
+  count: 260,          // jumlah butir salju untuk layar 1920x1080 (otomatis menyesuaikan ukuran lain)
+  minSize: 0.8,        // radius terkecil (px) - salju jauh
+  maxSize: 4.5,        // radius terbesar (px) - salju dekat
+  minSpeed: 25,        // kecepatan jatuh paling lambat (px/detik)
+  maxSpeed: 120,       // kecepatan jatuh paling cepat (px/detik)
+  wind: 12,            // angin dasar (px/detik), negatif = ke kiri
+  gust: 28,            // kekuatan hembusan angin yang berubah-ubah (0 = angin rata)
+  sway: 22,            // lebar goyangan kiri-kanan (px)
+  opacity: 0.9,        // 0 - 1
+  twinkle: 0.2,        // kelap-kelip halus (0 = mati, 0.5 = kuat)
+  crystals: 0.15,      // porsi salju dekat yang berbentuk kristal bintang (0 - 1)
+  bokeh: 7,            // jumlah salju besar buram di depan kamera (0 = mati)
+  color: '255,255,255'
+};
+// ========================
+
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+let W = 0, H = 0, flakes = [], last = 0, time = 0;
+const MARGIN = 60;
+
+const rand = (a, b) => a + Math.random() * (b - a);
+
+// ---- Sprite: digambar sekali, lalu ditempel berulang (ringan untuk OBS) ----
+function makeCanvas(size) {
+  const s = document.createElement('canvas');
+  s.width = s.height = size;
+  return s;
+}
+
+// Butir lembut dengan pendar di tepinya
+function makeSoftSprite() {
+  const size = 64, s = makeCanvas(size), g = s.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0,    'rgba(' + CFG.color + ',1)');
+  grad.addColorStop(0.28, 'rgba(' + CFG.color + ',0.9)');
+  grad.addColorStop(0.55, 'rgba(' + CFG.color + ',0.28)');
+  grad.addColorStop(1,    'rgba(' + CFG.color + ',0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return s;
+}
+
+// Kristal salju 6 lengan
+function makeCrystalSprite() {
+  const size = 96, s = makeCanvas(size), g = s.getContext('2d');
+  g.translate(size / 2, size / 2);
+  g.strokeStyle = 'rgba(' + CFG.color + ',1)';
+  g.lineCap = 'round';
+  g.shadowColor = 'rgba(' + CFG.color + ',0.9)';
+  g.shadowBlur = 6;
+  const arm = 36;
+  for (let i = 0; i < 6; i++) {
+    g.save();
+    g.rotate(i * Math.PI / 3);
+    g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -arm); g.stroke();
+    g.lineWidth = 2.4;
+    [[0.5, 11], [0.76, 7]].forEach(function (b) {
+      const y = -arm * b[0], len = b[1];
+      g.beginPath();
+      g.moveTo(0, y); g.lineTo(-len, y - len);
+      g.moveTo(0, y); g.lineTo(len, y - len);
+      g.stroke();
+    });
+    g.restore();
+  }
+  return s;
+}
+
+const SOFT = makeSoftSprite();
+const CRYSTAL = makeCrystalSprite();
+
+// ---- Butir salju ----
+function makeFlake() {
+  // depth: 0 = jauh (kecil, lambat, samar), 1 = dekat. Lebih banyak yang jauh supaya terasa dalam.
+  const z = Math.pow(Math.random(), 1.7);
+  const crystal = z > 0.55 && Math.random() < CFG.crystals;
+  return {
+    kind: crystal ? 1 : 0,
+    z: z,
+    x: rand(-MARGIN, W + MARGIN),
+    y: rand(-MARGIN, H),
+    r: CFG.minSize + z * (CFG.maxSize - CFG.minSize),
+    v: (CFG.minSpeed + z * (CFG.maxSpeed - CFG.minSpeed)) * rand(0.85, 1.15),
+    drift: 0.35 + 0.65 * z,               // seberapa kuat terbawa angin
+    amp: CFG.sway * (0.35 + 0.65 * z) * rand(0.6, 1.2),
+    phase: rand(0, Math.PI * 2),
+    freq: rand(0.3, 1),
+    alpha: (0.35 + 0.65 * z) * CFG.opacity,
+    tw: rand(0, Math.PI * 2),
+    twSpeed: rand(0.8, 2.2),
+    rot: rand(0, Math.PI * 2),
+    rotSpeed: rand(-0.8, 0.8)
+  };
+}
+
+// Salju besar buram, seolah sangat dekat dengan kamera
+function makeBokeh() {
+  return {
+    kind: 2,
+    z: 2,
+    x: rand(-MARGIN, W + MARGIN),
+    y: rand(-MARGIN, H),
+    r: rand(9, 20),
+    v: rand(150, 230),
+    drift: 1.6,
+    amp: CFG.sway * rand(1, 1.8),
+    phase: rand(0, Math.PI * 2),
+    freq: rand(0.2, 0.5),
+    alpha: rand(0.08, 0.18) * CFG.opacity,
+    tw: 0, twSpeed: 0, rot: 0, rotSpeed: 0
+  };
+}
+
+function build() {
+  const n = Math.round(CFG.count * (W * H) / (1920 * 1080));
+  flakes = [];
+  for (let i = 0; i < n; i++) flakes.push(makeFlake());
+  for (let i = 0; i < CFG.bokeh; i++) flakes.push(makeBokeh());
+  flakes.sort(function (a, b) { return a.z - b.z; }); // yang dekat digambar paling atas
+}
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth;
+  H = window.innerHeight;
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  build();
+}
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  time += dt;
+
+  // Angin berhembus naik-turun secara halus
+  const wind = CFG.wind + CFG.gust *
+    (Math.sin(time * 0.13) * 0.6 + Math.sin(time * 0.31 + 1.7) * 0.4);
+
+  ctx.clearRect(0, 0, W, H);
+
+  for (let i = 0; i < flakes.length; i++) {
+    const f = flakes[i];
+
+    // jatuh sedikit tidak rata, seperti melayang
+    f.y += f.v * (1 + 0.15 * Math.sin(f.phase * 1.7 + time * f.freq * 2)) * dt;
+    f.x += wind * f.drift * dt;
+
+    if (f.y > H + MARGIN) {
+      f.y = -MARGIN * Math.random() - f.r * 3;
+      f.x = rand(-MARGIN, W + MARGIN);
+    }
+    if (f.x > W + MARGIN) f.x = -MARGIN;
+    else if (f.x < -MARGIN) f.x = W + MARGIN;
+
+    const x = f.x + Math.sin(f.phase + time * f.freq) * f.amp;
+    let a = f.alpha;
+    if (CFG.twinkle > 0 && f.kind !== 2) {
+      a *= 1 - CFG.twinkle * (0.5 + 0.5 * Math.sin(f.tw + time * f.twSpeed));
+    }
+    ctx.globalAlpha = a;
+
+    if (f.kind === 1) {
+      const s = f.r * 2.6;
+      f.rot += f.rotSpeed * dt;
+      ctx.save();
+      ctx.translate(x, f.y);
+      ctx.rotate(f.rot);
+      ctx.drawImage(CRYSTAL, -s, -s, s * 2, s * 2);
+      ctx.restore();
+    } else {
+      const s = f.r * 2;
+      ctx.drawImage(SOFT, x - s, f.y - s, s * 2, s * 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(function (t) { last = t; loop(t); });
+</script>
+</body>
+</html>
